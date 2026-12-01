@@ -1,0 +1,21 @@
+/* Design tokens — kept for backward compatibility */
+/* Primary definitions now live in styles/globals.css */
+
+@layer base {
+  :root {
+    --bg-primary: #FFFFFF;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #FAFAFA;
+    --text-primary: #111111;
+    --text-secondary: #555555;
+    --text-tertiary: #888888;
+    --accent-gold: #F5C518;
+    --accent-gold-dark: #E0A800;
+    --accent-gold-light: #FFF3A3;
+    --border-light: #EBEBEB;
+    --border-medium: #DDDDDD;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.07);
+    --shadow-lg: 0 10px 32px rgba(0,0,0,0.10);
+  }
+}
