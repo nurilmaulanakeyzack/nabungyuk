@@ -13,12 +13,14 @@ export default function GoalsPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-64 gap-3">
-        <div className="w-12 h-12 rounded-2xl flex items-center justify-center animate-pulse"
-          style={{ background: 'linear-gradient(135deg, #F5C518, #FFE55A)' }}>
-          <span className="text-xl">🎯</span>
+      <div className="space-y-6 animate-fade-in">
+        <div className="h-32 rounded-3xl skeleton-shimmer border border-[#EAEAEA]" />
+        <div className="h-16 rounded-3xl skeleton-shimmer border border-[#EAEAEA]" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-56 rounded-3xl skeleton-shimmer border border-[#EAEAEA]" />
+          ))}
         </div>
-        <p className="text-sm font-semibold text-text-secondary animate-pulse">Memuat goal...</p>
       </div>
     );
   }
@@ -27,27 +29,29 @@ export default function GoalsPage() {
   const completedGoals = goals.filter((g) => g.status === 'completed');
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-7 animate-fade-in">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl px-7 py-7"
-        style={{ background: 'linear-gradient(135deg, #FFFDE7, #FFF9C4)', border: '1px solid #FFE55A' }}>
-        <div className="flex justify-between items-center gap-4 relative z-10">
+      <div className="relative overflow-hidden rounded-3xl px-5 py-6 sm:px-8 sm:py-7 bg-gradient-to-br from-[#FFFFFF] via-[#FFFDF5] to-[#FEF9C3] border border-[#FDE68A] shadow-[0_4px_20px_rgba(245,197,24,0.10)]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <Target className="w-5 h-5 text-yellow-500" />
-              <span className="text-xs font-bold text-yellow-600 uppercase tracking-widest">Goal Tracker</span>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-[#FDE68A] mb-2.5">
+              <Target className="w-3.5 h-3.5 text-[#CA8A04]" />
+              <span className="text-xs font-bold text-[#854D0E]">Goal Tracker</span>
             </div>
-            <h1 className="text-2xl font-extrabold text-dark-800">Target Tabungan</h1>
-            <p className="text-text-secondary text-sm mt-1">
-              {activeGoals.length} aktif · {completedGoals.length} tercapai
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight">
+              Target Tabungan
+            </h1>
+            <p className="text-[#4B5563] text-sm mt-1">
+              <span className="font-bold text-[#111827] tabular-nums">{activeGoals.length}</span> berjalan ·{' '}
+              <span className="font-bold text-emerald-700 tabular-nums">{completedGoals.length}</span> tercapai
             </p>
           </div>
           <Button
             onClick={() => router.push('/goals/new')}
-            className="flex items-center gap-2 whitespace-nowrap shrink-0"
+            className="w-full sm:w-auto whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
-            Buat Goal
+            <span>Buat Goal</span>
           </Button>
         </div>
       </div>

@@ -23,7 +23,7 @@ export default function NewGoalPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-xl mx-auto">
       <GoalForm onSubmit={handleSubmit} />
     </div>
   );

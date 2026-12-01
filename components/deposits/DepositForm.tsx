@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
-import { X } from 'lucide-react';
+import { X, Wallet } from 'lucide-react';
 
 interface DepositFormProps {
   onSubmit: (amount: number, note?: string, depositDate?: string) => void;
@@ -45,17 +45,22 @@ export default function DepositForm({ onSubmit, onCancel }: DepositFormProps) {
   };
 
   return (
-    <div className="bg-white rounded-3xl p-6 border-2 border-yellow-brand/40"
-      style={{ boxShadow: '0 8px 32px rgba(245,197,24,0.15)' }}>
+    <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#FDE68A] shadow-[0_8px_28px_rgba(245,197,24,0.14)] animate-slide-up">
       <div className="flex items-center justify-between mb-5">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center text-xl"
-            style={{ background: 'linear-gradient(135deg, #F5C518, #FFE55A)' }}>
-            💸
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#F5C518] flex items-center justify-center shrink-0">
+            <Wallet className="w-5 h-5 text-[#111827]" />
           </div>
-          <h3 className="text-lg font-extrabold text-dark-800">Tambah Setoran</h3>
+          <div>
+            <h3 className="text-base sm:text-lg font-extrabold text-[#111827]">Tambah Setoran</h3>
+            <p className="text-xs text-[#6B7280]">Catat pemasukan tabungan baru</p>
+          </div>
         </div>
-        <button onClick={onCancel} className="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-bg-subtle text-text-tertiary transition-colors">
+        <button
+          onClick={onCancel}
+          className="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-[#FAFAFA] border border-transparent hover:border-[#EAEAEA] text-[#6B7280] transition-colors cursor-pointer"
+          aria-label="Tutup form"
+        >
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -84,24 +89,24 @@ export default function DepositForm({ onSubmit, onCancel }: DepositFormProps) {
         />
 
         <div className="space-y-1.5">
-          <label className="block text-sm font-semibold text-dark-800">Catatan (Opsional)</label>
+          <label className="block text-sm font-semibold text-[#111827]">Catatan (Opsional)</label>
           <textarea
             name="note"
-            placeholder="Contoh: Gaji bulan Februari"
+            placeholder="Contoh: Sisihan gaji bulan ini"
             value={formData.note}
             onChange={handleChange}
             disabled={isLoading}
             rows={3}
-            className="w-full px-4 py-3 rounded-2xl border-2 border-border-light bg-bg-subtle focus:bg-white focus:border-yellow-brand focus:ring-2 focus:ring-yellow-brand/20 text-sm font-medium text-dark-800 placeholder:text-text-tertiary outline-none transition-all resize-none disabled:opacity-50"
+            className="w-full px-4 py-3 rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] focus:bg-white focus:border-[#F5C518] focus:ring-4 focus:ring-[#F5C518]/15 text-sm font-medium text-[#111827] placeholder:text-[#9CA3AF] outline-none transition-all resize-none disabled:opacity-50"
           />
         </div>
 
-        <div className="flex gap-3 pt-1">
+        <div className="flex flex-col-reverse sm:flex-row gap-3 pt-1">
+          <Button type="button" variant="outline" onClick={onCancel} disabled={isLoading} className="flex-1">
+            Batal
+          </Button>
           <Button type="submit" isLoading={isLoading} className="flex-1">
             Simpan Setoran
-          </Button>
-          <Button type="button" variant="ghost" onClick={onCancel} disabled={isLoading} className="flex-1">
-            Batal
           </Button>
         </div>
       </form>

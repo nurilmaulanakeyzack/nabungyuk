@@ -3,8 +3,10 @@
 import React from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import GoalForm from '@/components/goals/GoalForm';
+import Button from '@/components/ui/Button';
 import { useGoalDetail } from '@/lib/hooks/useGoals';
 import { Goal } from '@/types';
+import { ArrowLeft, Target } from 'lucide-react';
 
 export default function EditGoalPage() {
   const router = useRouter();
@@ -15,23 +17,24 @@ export default function EditGoalPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-64">
-        <span className="loading loading-spinner loading-lg text-primary"></span>
+      <div className="max-w-xl mx-auto">
+        <div className="h-96 rounded-3xl skeleton-shimmer border border-[#EAEAEA]" />
       </div>
     );
   }
 
   if (!goal) {
     return (
-      <div className="text-center py-12">
-        <h1 className="text-2xl font-bold text-text-primary mb-2">Goal tidak ditemukan</h1>
-        <p className="text-text-secondary mb-6">Goal yang Anda cari tidak tersedia</p>
-        <button
-          onClick={() => router.push('/goals')}
-          className="text-accent-gold font-medium hover:text-accent-gold-dark"
-        >
-          Kembali ke daftar goal
-        </button>
+      <div className="bg-white rounded-3xl border border-[#EAEAEA] p-12 text-center shadow-[0_2px_12px_rgba(17,24,39,0.04)] max-w-xl mx-auto">
+        <div className="w-14 h-14 rounded-2xl bg-[#FEF9C3] border border-[#FDE68A] flex items-center justify-center mx-auto mb-4">
+          <Target className="w-6 h-6 text-[#854D0E]" />
+        </div>
+        <h1 className="text-xl font-extrabold text-[#111827] mb-2">Goal tidak ditemukan</h1>
+        <p className="text-[#6B7280] text-sm mb-6">Goal yang Anda cari tidak tersedia atau telah dihapus.</p>
+        <Button variant="outline" onClick={() => router.push('/goals')}>
+          <ArrowLeft className="w-4 h-4" />
+          <span>Kembali ke daftar goal</span>
+        </Button>
       </div>
     );
   }
@@ -42,7 +45,7 @@ export default function EditGoalPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-xl mx-auto">
       <GoalForm goal={goal} isEditing={true} onSubmit={handleSubmit} />
     </div>
   );

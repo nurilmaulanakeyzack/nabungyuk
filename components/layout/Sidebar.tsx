@@ -1,15 +1,26 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, X, LayoutDashboard, Target, LogOut, Zap } from 'lucide-react';
+import {
+  X,
+  LayoutDashboard,
+  Target,
+  LogOut,
+  PiggyBank,
+  Plus,
+} from 'lucide-react';
 import { MENU_ITEMS, APP_NAME } from '@/lib/constants';
 import { useAuth } from '@/lib/hooks/useAuth';
 import clsx from 'clsx';
 
-export default function Sidebar() {
-  const [isOpen, setIsOpen] = useState(false);
+interface SidebarProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { logout, user } = useAuth();
@@ -17,11 +28,12 @@ export default function Sidebar() {
   const isActive = (href: string) => pathname.startsWith(href);
 
   const iconMap: Record<string, React.ReactNode> = {
-    LayoutDashboard: <LayoutDashboard className="w-5 h-5" />,
-    Target: <Target className="w-5 h-5" />,
+    LayoutDashboard: <LayoutDashboard className="w-[18px] h-[18px]" strokeWidth={2} />,
+    Target: <Target className="w-[18px] h-[18px]" strokeWidth={2} />,
   };
 
   const handleLogout = () => {
+    onClose();
     logout();
     router.push('/login');
   };
@@ -30,107 +42,109 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Mobile toggle */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="fixed top-4 left-4 z-50 md:hidden w-10 h-10 rounded-xl flex items-center justify-center transition-all"
-        style={{ background: 'linear-gradient(135deg, #F5C518, #FFE55A)', boxShadow: '0 4px 12px rgba(245,197,24,0.40)' }}
-        aria-label="Toggle sidebar"
-      >
-        {isOpen ? <X className="w-5 h-5 text-dark-800" /> : <Menu className="w-5 h-5 text-dark-800" />}
-      </button>
-
-      {/* Overlay */}
+      {/* Overlay for mobile & tablet drawer (< lg) */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-30 md:hidden"
-          onClick={() => setIsOpen(false)}
+          className="fixed inset-0 bg-[#111827]/30 backdrop-blur-xs z-40 lg:hidden"
+          onClick={onClose}
         />
       )}
 
-      {/* Sidebar */}
+      {/* Sidebar: drawer on mobile/tablet (< 1024px), persistent on desktop (>= 1024px) */}
       <aside
         className={clsx(
-          'fixed left-0 top-0 h-screen w-64 z-40 flex flex-col transition-transform duration-300',
-          'md:relative md:translate-x-0',
-          isOpen ? 'translate-x-0' : '-translate-x-full'
+          'fixed left-0 top-0 h-dvh w-72 lg:w-64 z-50 lg:z-20 flex flex-col bg-white border-r border-[#EAEAEA] transition-transform duration-300 ease-out shrink-0',
+          'lg:relative lg:translate-x-0',
+          isOpen ? 'translate-x-0 shadow-2xl lg:shadow-none' : '-translate-x-full'
         )}
-        style={{ background: 'linear-gradient(180deg, #1A1A2E 0%, #0D0D1A 100%)' }}
       >
-        {/* Subtle grid bg */}
-        <div className="absolute inset-0 opacity-[0.03] pointer-events-none"
-          style={{ backgroundImage: 'linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
-
-        {/* Yellow glow */}
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-32 h-32 rounded-full blur-3xl opacity-20 pointer-events-none"
-          style={{ background: 'radial-gradient(circle, #F5C518, transparent)' }} />
-
-        {/* Logo */}
-        <div className="relative z-10 p-6 pb-5">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: 'linear-gradient(135deg, #F5C518, #FFE55A)', boxShadow: '0 4px 12px rgba(245,197,24,0.40)' }}>
-              <span className="text-lg">💰</span>
+        {/* Logo + close button on mobile/tablet */}
+        <div className="p-5 sm:p-6 pb-5 border-b border-[#F3F4F6] flex items-center justify-between gap-2">
+          <Link href="/dashboard" className="flex items-center gap-3 group" onClick={onClose}>
+            <div className="w-10 h-10 rounded-2xl bg-[#F5C518] flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(245,197,24,0.28)] group-hover:scale-105 transition-transform">
+              <PiggyBank className="w-5 h-5 text-[#111827]" strokeWidth={2.2} />
             </div>
             <div>
-              <span className="text-lg font-extrabold text-white tracking-tight">{APP_NAME}</span>
-              <div className="flex items-center gap-1 mt-0.5">
-                <Zap className="w-3 h-3 text-yellow-brand" />
-                <span className="text-xs text-white/40 font-medium">Saving tracker</span>
-              </div>
+              <span className="text-lg font-extrabold text-[#111827] tracking-tight block leading-none">
+                {APP_NAME}
+              </span>
+              <span className="text-[11px] text-[#6B7280] font-semibold mt-1 block">
+                Smart Saving Tracker
+              </span>
             </div>
-          </div>
+          </Link>
+
+          <button
+            onClick={onClose}
+            className="lg:hidden w-9 h-9 rounded-xl border border-[#EAEAEA] bg-[#FAFAFA] hover:bg-[#FFFBEB] flex items-center justify-center text-[#4B5563] cursor-pointer"
+            aria-label="Tutup menu"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
-        {/* Divider */}
-        <div className="mx-5 h-px bg-white/[0.06]" />
-
         {/* Nav */}
-        <nav className="relative z-10 flex-1 p-4 space-y-1 overflow-y-auto">
-          <p className="text-white/25 text-xs font-semibold uppercase tracking-widest px-4 mb-3">Menu</p>
-          {MENU_ITEMS.map((item) => (
+        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
+          <p className="text-[#9CA3AF] text-[11px] font-bold uppercase tracking-wider px-3 mb-2">
+            Menu Utama
+          </p>
+          {MENU_ITEMS.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onClose}
+                className={clsx(
+                  'flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition-all duration-200',
+                  active
+                    ? 'bg-[#FEF9C3] text-[#111827] border border-[#FDE047] shadow-[0_2px_8px_rgba(245,197,24,0.16)]'
+                    : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#FAFAFA] border border-transparent'
+                )}
+              >
+                <span
+                  className={clsx(
+                    'w-8 h-8 rounded-xl flex items-center justify-center transition-colors',
+                    active ? 'bg-[#F5C518] text-[#111827]' : 'bg-[#F3F4F6] text-[#6B7280]'
+                  )}
+                >
+                  {iconMap[item.icon]}
+                </span>
+                <span className="flex-1">{item.label}</span>
+                {active && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#CA8A04]" />
+                )}
+              </Link>
+            );
+          })}
+
+          {/* Quick Add Goal Link */}
+          <div className="pt-4">
             <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setIsOpen(false)}
-              className={clsx(
-                'flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all duration-200',
-                isActive(item.href)
-                  ? 'text-dark-800'
-                  : 'text-white/50 hover:text-white hover:bg-white/[0.06]'
-              )}
-              style={isActive(item.href) ? { background: 'linear-gradient(135deg, #F5C518, #FFE55A)', boxShadow: '0 4px 16px rgba(245,197,24,0.35)' } : {}}
+              href="/goals/new"
+              onClick={onClose}
+              className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-2xl bg-[#F5C518] hover:bg-[#E5B308] text-[#111827] text-sm font-bold shadow-[0_4px_12px_rgba(245,197,24,0.24)] transition-all hover:-translate-y-0.5"
             >
-              <span className={isActive(item.href) ? 'text-dark-800' : 'text-white/50'}>
-                {iconMap[item.icon]}
-              </span>
-              <span>{item.label}</span>
-              {isActive(item.href) && (
-                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-dark-800/50" />
-              )}
+              <Plus className="w-4 h-4" strokeWidth={2.5} />
+              <span>Goal Baru</span>
             </Link>
-          ))}
+          </div>
         </nav>
 
-        {/* Divider */}
-        <div className="mx-5 h-px bg-white/[0.06]" />
-
         {/* User + logout */}
-        <div className="relative z-10 p-4">
-          <div className="flex items-center gap-3 px-3 py-3 rounded-2xl mb-2"
-            style={{ background: 'rgba(255,255,255,0.04)' }}>
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm text-dark-800"
-              style={{ background: 'linear-gradient(135deg, #F5C518, #FFE55A)' }}>
+        <div className="p-4 border-t border-[#F3F4F6] bg-[#FFFDF7]">
+          <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white border border-[#EAEAEA] mb-2">
+            <div className="w-9 h-9 rounded-xl bg-[#FEF9C3] border border-[#FDE047] flex items-center justify-center shrink-0 font-extrabold text-sm text-[#111827]">
               {userName.charAt(0).toUpperCase()}
             </div>
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-white truncate">{userName}</p>
-              <p className="text-xs text-white/35 truncate">Pengguna Aktif</p>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-[#111827] truncate">{userName}</p>
+              <p className="text-[11px] font-medium text-[#6B7280] truncate">Akun Aktif</p>
             </div>
           </div>
           <button
             onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-2.5 rounded-xl w-full text-sm font-semibold text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-all duration-200"
+            className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl w-full text-sm font-semibold text-[#6B7280] hover:text-red-600 hover:bg-red-50 transition-all duration-200 cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             <span>Keluar</span>

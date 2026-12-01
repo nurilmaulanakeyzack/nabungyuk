@@ -1,7 +1,7 @@
 import React from 'react';
 import { Deposit } from '@/types';
 import { formatCurrency, formatDateShort } from '@/lib/utils/format';
-import { TrendingUp } from 'lucide-react';
+import { TrendingUp, ArrowUpRight, Wallet } from 'lucide-react';
 
 interface RecentDepositsProps {
   deposits: Deposit[];
@@ -12,20 +12,19 @@ export default function RecentDeposits({ deposits, limit = 5 }: RecentDepositsPr
   const recentDeposits = deposits.slice(0, limit);
 
   return (
-    <div className="bg-white rounded-3xl border border-border-light overflow-hidden"
-      style={{ boxShadow: '0 4px 24px rgba(0,0,0,0.05)' }}>
-
+    <div className="bg-white rounded-3xl border border-[#EAEAEA] shadow-[0_2px_12px_rgba(17,24,39,0.04)] overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-5 border-b border-border-light">
+      <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-[#F3F4F6]">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl flex items-center justify-center"
-            style={{ background: 'linear-gradient(135deg, #F5C518, #FFE55A)' }}>
-            <TrendingUp className="w-4 h-4 text-dark-800" />
+          <div className="w-9 h-9 rounded-xl bg-[#FEF9C3] border border-[#FDE68A] flex items-center justify-center">
+            <TrendingUp className="w-4 h-4 text-[#854D0E]" />
           </div>
-          <h3 className="font-bold text-dark-800">Setoran Terbaru</h3>
+          <div>
+            <h3 className="font-bold text-[#111827] text-sm sm:text-base">Setoran Terbaru</h3>
+          </div>
         </div>
         {recentDeposits.length > 0 && (
-          <span className="text-xs font-semibold text-text-tertiary px-3 py-1 rounded-full bg-bg-subtle">
+          <span className="text-xs font-bold text-[#6B7280] px-2.5 sm:px-3 py-1 rounded-full bg-[#FAFAFA] border border-[#EAEAEA] tabular-nums shrink-0">
             {recentDeposits.length} transaksi
           </span>
         )}
@@ -33,20 +32,32 @@ export default function RecentDeposits({ deposits, limit = 5 }: RecentDepositsPr
 
       {/* List */}
       {recentDeposits.length > 0 ? (
-        <div className="divide-y divide-border-light/60">
+        <div className="divide-y divide-[#F3F4F6]">
           {recentDeposits.map((deposit, i) => (
-            <div key={deposit.id} className="flex items-center justify-between px-6 py-4 hover:bg-bg-subtle transition-colors">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-sm font-bold text-dark-800"
-                  style={{ background: `linear-gradient(135deg, ${i % 2 === 0 ? '#F5C518, #FFE55A' : '#FFF3A3, #F5C518'})` }}>
-                  {String(i + 1).padStart(2, '0')}
+            <div
+              key={deposit.id}
+              className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 hover:bg-[#FFFDF7] transition-colors"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-xs font-extrabold tabular-nums ${
+                    i % 2 === 0
+                      ? 'bg-[#F5C518] text-[#111827]'
+                      : 'bg-[#FEF9C3] text-[#854D0E] border border-[#FDE68A]'
+                  }`}
+                >
+                  <ArrowUpRight className="w-4 h-4" />
                 </div>
-                <div>
-                  <p className="text-sm font-semibold text-dark-800">{deposit.note || 'Setoran'}</p>
-                  <p className="text-xs text-text-tertiary mt-0.5">{formatDateShort(deposit.depositDate)}</p>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[#111827] truncate">
+                    {deposit.note || 'Setoran Tabungan'}
+                  </p>
+                  <p className="text-xs text-[#6B7280] mt-0.5">
+                    {formatDateShort(deposit.depositDate)}
+                  </p>
                 </div>
               </div>
-              <span className="text-sm font-extrabold text-green-600 bg-green-50 px-3 py-1 rounded-xl">
+              <span className="text-xs sm:text-sm font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-xl shrink-0 tabular-nums">
                 +{formatCurrency(deposit.amount)}
               </span>
             </div>
@@ -54,12 +65,13 @@ export default function RecentDeposits({ deposits, limit = 5 }: RecentDepositsPr
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center py-12 text-center px-6">
-          <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-3 text-2xl"
-            style={{ background: 'linear-gradient(135deg, #FFF9C4, #FFF3A3)' }}>
-            💸
+          <div className="w-14 h-14 rounded-2xl bg-[#FEF9C3] border border-[#FDE68A] flex items-center justify-center mb-3">
+            <Wallet className="w-6 h-6 text-[#854D0E]" />
           </div>
-          <p className="text-sm font-semibold text-text-secondary">Belum ada setoran</p>
-          <p className="text-xs text-text-tertiary mt-1">Mulai setoran pertama kamu sekarang!</p>
+          <p className="text-sm font-bold text-[#111827]">Belum ada setoran</p>
+          <p className="text-xs text-[#6B7280] mt-1">
+            Mulai setoran pertama kamu sekarang!
+          </p>
         </div>
       )}
     </div>

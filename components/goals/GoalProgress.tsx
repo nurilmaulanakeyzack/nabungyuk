@@ -15,32 +15,37 @@ export default function GoalProgress({ goal, showLabel = true }: GoalProgressPro
 
   return (
     <div className="w-full">
-      {showLabel && (
+      {showLabel ? (
         <div className="flex justify-between items-center mb-2">
-          <span className="text-sm font-semibold text-text-secondary">Progress</span>
-          <span className={`text-sm font-extrabold ${isComplete ? 'text-green-500' : 'text-yellow-brand'}`}>
+          <span className="text-xs font-semibold text-[#6B7280]">Progress</span>
+          <span
+            className={`text-xs font-extrabold tabular-nums ${
+              isComplete ? 'text-emerald-600' : 'text-[#A16207]'
+            }`}
+          >
+            {formatPercentage(progress)}
+          </span>
+        </div>
+      ) : (
+        <div className="flex justify-between items-center mb-1.5">
+          <span className="text-xs font-semibold text-[#6B7280]">Persentase Tercapai</span>
+          <span
+            className={`text-xs font-extrabold tabular-nums ${
+              isComplete ? 'text-emerald-600' : 'text-[#A16207]'
+            }`}
+          >
             {formatPercentage(progress)}
           </span>
         </div>
       )}
-      {!showLabel && (
-        <div className="flex justify-end mb-1">
-          <span className={`text-xs font-extrabold ${isComplete ? 'text-green-500' : 'text-yellow-brand'}`}>
-            {formatPercentage(progress)}
-          </span>
-        </div>
-      )}
-      <div className="w-full h-3 rounded-full overflow-hidden" style={{ background: '#F0F0F0' }}>
+      <div className="w-full h-2.5 rounded-full overflow-hidden bg-[#F3F4F6]">
         <div
           className="h-full rounded-full transition-all duration-700 ease-out"
           style={{
             width: `${pct}%`,
             background: isComplete
-              ? 'linear-gradient(90deg, #22C55E, #86EFAC)'
-              : 'linear-gradient(90deg, #F5C518, #FFE55A)',
-            boxShadow: isComplete
-              ? '0 0 8px rgba(34,197,94,0.40)'
-              : '0 0 8px rgba(245,197,24,0.40)',
+              ? 'linear-gradient(90deg, #16A34A, #4ADE80)'
+              : 'linear-gradient(90deg, #F5C518, #FACC15)',
           }}
         />
       </div>

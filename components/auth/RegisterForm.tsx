@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 
@@ -29,12 +29,14 @@ function PasswordField({
   const [show, setShow] = useState(false);
   return (
     <div className="space-y-1.5">
-      <label className="block text-sm font-semibold text-dark-800">{label}</label>
-      <div className={`flex items-center gap-2 px-4 py-3 rounded-2xl border-2 bg-bg-subtle focus-within:bg-white transition-all duration-200 ${
-        error
-          ? 'border-red-400 focus-within:border-red-500 focus-within:ring-2 focus-within:ring-red-100'
-          : 'border-border-light focus-within:border-yellow-brand focus-within:ring-2 focus-within:ring-yellow-brand/20'
-      }`}>
+      <label className="block text-sm font-semibold text-[#111827]">{label}</label>
+      <div
+        className={`flex items-center gap-2 px-4 py-3 rounded-2xl border bg-[#FAFAFA] focus-within:bg-white transition-all duration-200 ${
+          error
+            ? 'border-red-400 focus-within:border-red-500 focus-within:ring-4 focus-within:ring-red-100'
+            : 'border-[#E5E7EB] focus-within:border-[#F5C518] focus-within:ring-4 focus-within:ring-[#F5C518]/15'
+        }`}
+      >
         <input
           type={show ? 'text' : 'password'}
           name={name}
@@ -43,21 +45,22 @@ function PasswordField({
           onChange={onChange}
           disabled={disabled}
           autoComplete={autoComplete}
-          className="flex-1 min-w-0 bg-transparent text-sm font-medium text-dark-800 placeholder:text-text-tertiary outline-none"
+          className="flex-1 min-w-0 bg-transparent text-sm font-medium text-[#111827] placeholder:text-[#9CA3AF] outline-none"
         />
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
           disabled={disabled}
-          className="p-1 rounded-lg text-text-tertiary hover:text-dark-800 transition-colors"
+          className="p-1 rounded-lg text-[#9CA3AF] hover:text-[#111827] transition-colors cursor-pointer"
           aria-label="Toggle password visibility"
         >
           {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
         </button>
       </div>
       {error && (
-        <p className="text-xs font-semibold text-red-500 flex items-center gap-1">
-          <span>⚠</span> {error}
+        <p className="text-xs font-semibold text-red-600 flex items-center gap-1.5">
+          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+          <span>{error}</span>
         </p>
       )}
     </div>
@@ -125,14 +128,14 @@ export default function RegisterForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {authError && (
-        <div className="flex items-start gap-2.5 p-4 rounded-2xl bg-red-50 border border-red-100 text-red-700 text-sm font-semibold">
-          <span>⚠️</span>
+        <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{authError}</span>
         </div>
       )}
       {successMessage && (
-        <div className="flex items-start gap-2.5 p-4 rounded-2xl bg-green-50 border border-green-100 text-green-700 text-sm font-semibold">
-          <span>✅</span>
+        <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-semibold">
+          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{successMessage}</span>
         </div>
       )}
@@ -184,12 +187,16 @@ export default function RegisterForm() {
       />
 
       <Button type="submit" fullWidth isLoading={isLoading} size="lg">
-        Daftar Sekarang →
+        <span>Daftar Sekarang</span>
+        <ArrowRight className="w-4 h-4" />
       </Button>
 
-      <p className="text-center text-text-secondary text-sm">
+      <p className="text-center text-[#6B7280] text-sm pt-1">
         Sudah punya akun?{' '}
-        <Link href="/login" className="font-bold text-dark-800 hover:text-yellow-brand transition-colors">
+        <Link
+          href="/login"
+          className="font-bold text-[#111827] underline decoration-[#F5C518] decoration-2 underline-offset-4 hover:text-[#CA8A04] transition-colors"
+        >
           Masuk di sini
         </Link>
       </p>

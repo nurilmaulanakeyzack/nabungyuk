@@ -9,33 +9,53 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   children: React.ReactNode;
 }
 
-const variantStyles: Record<string, React.CSSProperties> = {
-  primary: { background: 'linear-gradient(135deg, #F5C518, #FFE55A)', color: '#111111', boxShadow: '0 4px 16px rgba(245,197,24,0.35)', border: 'none' },
-  secondary: { background: 'linear-gradient(135deg, #1A1A2E, #252540)', color: '#FFFFFF', boxShadow: '0 4px 16px rgba(26,26,46,0.25)', border: 'none' },
-  danger: { background: 'linear-gradient(135deg, #EF4444, #F87171)', color: '#FFFFFF', boxShadow: '0 4px 16px rgba(239,68,68,0.25)', border: 'none' },
-  outline: {},
-  ghost: {},
+const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
+  primary:
+    'bg-[#F5C518] hover:bg-[#E5B308] text-[#111827] shadow-[0_4px_14px_rgba(245,197,24,0.28)] hover:shadow-[0_6px_20px_rgba(245,197,24,0.36)] border border-[#EAB308]/40',
+  secondary:
+    'bg-[#FEF9C3] hover:bg-[#FDE68A] text-[#111827] border border-[#FDE047]',
+  outline:
+    'bg-white hover:bg-[#FFFBEB] text-[#111827] border border-[#EAEAEA] hover:border-[#F5C518] shadow-[0_1px_2px_rgba(17,24,39,0.04)]',
+  ghost:
+    'bg-transparent hover:bg-[#FAFAFA] text-[#4B5563] hover:text-[#111827] border border-transparent hover:border-[#EAEAEA]',
+  danger:
+    'bg-red-50 hover:bg-red-100 text-red-600 border border-red-200',
+};
+
+const sizeClasses: Record<NonNullable<ButtonProps['size']>, string> = {
+  sm: 'px-3.5 py-2 text-xs rounded-xl',
+  md: 'px-5 py-2.5 text-sm rounded-2xl',
+  lg: 'px-6 py-3.5 text-sm sm:text-base rounded-2xl',
 };
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'primary', size = 'md', fullWidth, isLoading, children, disabled, style, ...props }, ref) => {
-    const sizeClass = {
-      sm: 'px-4 py-2 text-xs',
-      md: 'px-5 py-2.5 text-sm',
-      lg: 'px-7 py-3.5 text-base',
-    }[size];
-
-    const baseClass = 'inline-flex items-center justify-center gap-2 font-bold rounded-2xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-brand focus-visible:ring-offset-2';
-
-    const ghostClass = variant === 'ghost' ? 'bg-transparent text-text-secondary hover:bg-bg-subtle hover:text-dark-800 border border-border-light' : '';
-    const outlineClass = variant === 'outline' ? 'bg-transparent text-yellow-brand border-2 border-yellow-brand hover:bg-yellow-50' : '';
-
+  (
+    {
+      className,
+      variant = 'primary',
+      size = 'md',
+      fullWidth,
+      isLoading,
+      children,
+      disabled,
+      ...props
+    },
+    ref
+  ) => {
     return (
       <button
         ref={ref}
-        className={clsx(baseClass, sizeClass, fullWidth && 'w-full', ghostClass, outlineClass, className)}
+        className={clsx(
+          'inline-flex items-center justify-center gap-2 font-bold transition-all duration-200 cursor-pointer',
+          'disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none',
+          'hover:-translate-y-0.5 active:translate-y-0',
+          'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C518] focus-visible:ring-offset-2',
+          variantClasses[variant],
+          sizeClasses[size],
+          fullWidth && 'w-full',
+          className
+        )}
         disabled={disabled || isLoading}
-        style={{ ...variantStyles[variant], ...style }}
         {...props}
       >
         {isLoading && (

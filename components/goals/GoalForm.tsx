@@ -59,37 +59,36 @@ export default function GoalForm({ goal, isEditing = false, onSubmit }: GoalForm
   };
 
   return (
-    <div className="bg-white rounded-3xl max-w-xl border border-border-light overflow-hidden"
-      style={{ boxShadow: '0 8px 40px rgba(0,0,0,0.08)' }}>
-      {/* Header banner */}
-      <div className="px-8 py-6 relative overflow-hidden"
-        style={{ background: 'linear-gradient(135deg, #1A1A2E, #252540)' }}>
-        <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full blur-3xl opacity-20 pointer-events-none"
-          style={{ background: 'radial-gradient(circle, #F5C518, transparent)' }} />
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl flex items-center justify-center"
-            style={{ background: 'linear-gradient(135deg, #F5C518, #FFE55A)' }}>
-            {isEditing ? <Target className="w-5 h-5 text-dark-800" /> : <Sparkles className="w-5 h-5 text-dark-800" />}
+    <div className="bg-white rounded-3xl max-w-xl border border-[#EAEAEA] shadow-[0_8px_32px_rgba(17,24,39,0.06)] overflow-hidden">
+      {/* Light white-to-yellow header banner */}
+      <div className="px-5 py-5 sm:px-7 sm:py-6 bg-gradient-to-r from-[#FFFDF7] via-[#FFFBEB] to-[#FEF9C3] border-b border-[#FDE68A]">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-[#F5C518] flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(245,197,24,0.25)]">
+            {isEditing ? (
+              <Target className="w-5 h-5 text-[#111827]" />
+            ) : (
+              <Sparkles className="w-5 h-5 text-[#111827]" />
+            )}
           </div>
           <div>
-            <h2 className="text-xl font-extrabold text-white leading-tight">
-              {isEditing ? 'Edit Goal' : 'Buat Goal Baru'}
+            <h2 className="text-lg sm:text-xl font-extrabold text-[#111827] leading-tight">
+              {isEditing ? 'Edit Target Tabungan' : 'Buat Goal Baru'}
             </h2>
-            <p className="text-white/40 text-xs mt-0.5">
-              {isEditing ? 'Ubah target tabunganmu' : 'Tentukan goal dan mulai nabung!'}
+            <p className="text-[#6B7280] text-xs sm:text-sm mt-0.5">
+              {isEditing ? 'Sesuaikan detail target tabunganmu' : 'Tentukan target dan mulai menabung secara konsisten'}
             </p>
           </div>
         </div>
       </div>
 
       {/* Form body */}
-      <div className="p-8">
+      <div className="p-5 sm:p-8">
         <form onSubmit={handleSubmit} className="space-y-5">
           <Input
             label="Judul Goal"
             type="text"
             name="title"
-            placeholder="Contoh: Liburan ke Bali 🌴"
+            placeholder="Contoh: Liburan ke Bali"
             value={formData.title}
             onChange={handleChange}
             error={errors.title}
@@ -116,21 +115,21 @@ export default function GoalForm({ goal, isEditing = false, onSubmit }: GoalForm
             value={formData.deadline}
             onChange={handleChange}
             disabled={isLoading}
-            hint="Tanpa deadline juga oke kok!"
+            hint="Boleh dikosongkan jika tidak memiliki tenggat waktu"
           />
 
-          <div className="flex gap-3 pt-1">
-            <Button type="submit" isLoading={isLoading} className="flex-1">
-              {isEditing ? 'Simpan Perubahan' : 'Buat Goal 🎯'}
-            </Button>
+          <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               onClick={() => router.back()}
               disabled={isLoading}
               className="flex-1"
             >
               Batal
+            </Button>
+            <Button type="submit" isLoading={isLoading} className="flex-1">
+              {isEditing ? 'Simpan Perubahan' : 'Buat Goal'}
             </Button>
           </div>
         </form>

@@ -10,7 +10,7 @@ import DepositForm from '@/components/deposits/DepositForm';
 import { formatCurrency, formatDate, calculateDaysRemaining, formatDaysRemaining } from '@/lib/utils/format';
 import { calculateGoalProgress, calculateRemainingAmount, calculateRecommendations } from '@/lib/utils/goalCalculations';
 import { GOAL_STATUS_LABEL } from '@/lib/constants';
-import { Calendar, Trash2, Edit2, Lightbulb, PlusCircle } from 'lucide-react';
+import { Calendar, Trash2, Edit2, Lightbulb, PlusCircle, Target } from 'lucide-react';
 
 interface GoalDetailProps {
   goal: Goal;
@@ -21,7 +21,14 @@ interface GoalDetailProps {
   onDeleteDeposit?: (depositId: string) => void;
 }
 
-export default function GoalDetail({ goal, deposits, onEdit, onDelete, onAddDeposit, onDeleteDeposit }: GoalDetailProps) {
+export default function GoalDetail({
+  goal,
+  deposits,
+  onEdit,
+  onDelete,
+  onAddDeposit,
+  onDeleteDeposit,
+}: GoalDetailProps) {
   const [showDepositForm, setShowDepositForm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -39,59 +46,82 @@ export default function GoalDetail({ goal, deposits, onEdit, onDelete, onAddDepo
   };
 
   return (
-    <div className="space-y-6">
-
-      {/* ── Hero Card ── */}
-      <div className="relative overflow-hidden rounded-3xl px-7 py-8"
-        style={{ background: 'linear-gradient(135deg, #1A1A2E 0%, #252540 100%)', boxShadow: '0 8px 40px rgba(26,26,46,0.20)' }}>
-        {/* Grid */}
-        <div className="absolute inset-0 opacity-[0.04] pointer-events-none"
-          style={{ backgroundImage: 'linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px)', backgroundSize: '36px 36px' }} />
-        {/* Glow */}
-        <div className="absolute -top-10 -right-10 w-48 h-48 rounded-full blur-3xl opacity-20 pointer-events-none"
-          style={{ background: 'radial-gradient(circle, #F5C518, transparent)' }} />
+    <div className="space-y-5 sm:space-y-6 animate-fade-in">
+      {/* ── Light-First White & Yellow Hero Card ── */}
+      <div className="relative overflow-hidden rounded-3xl px-5 py-6 sm:px-7 sm:py-7 lg:px-8 lg:py-8 bg-gradient-to-br from-[#FFFFFF] via-[#FFFDF7] to-[#FEF9C3] border border-[#FDE68A] shadow-[0_6px_28px_rgba(245,197,24,0.12)]">
+        {/* Subtle dot overlay */}
+        <div
+          className="absolute inset-0 opacity-30 pointer-events-none"
+          style={{
+            backgroundImage: 'radial-gradient(#EAB308 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
+          }}
+        />
 
         <div className="relative z-10">
-          <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
-            <div>
-              <h1 className="text-2xl font-extrabold text-white mb-2 leading-tight">{goal.title}</h1>
-              <Badge
-                variant={goal.status === 'active' ? 'info' : goal.status === 'completed' ? 'success' : 'default'}
-              >
-                {GOAL_STATUS_LABEL[goal.status]}
-              </Badge>
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-6">
+            <div className="flex items-start gap-3 sm:gap-3.5 min-w-0">
+              <div className="w-11 h-11 rounded-2xl bg-[#F5C518] flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(245,197,24,0.28)]">
+                <Target className="w-5 h-5 text-[#111827]" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#111827] mb-2 leading-tight break-words">
+                  {goal.title}
+                </h1>
+                <Badge
+                  variant={
+                    goal.status === 'active'
+                      ? 'primary'
+                      : goal.status === 'completed'
+                      ? 'success'
+                      : 'default'
+                  }
+                >
+                  {GOAL_STATUS_LABEL[goal.status]}
+                </Badge>
+              </div>
             </div>
+
             {goal.deadline && daysRemaining !== null && (
-              <div className="px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5"
-                style={{ background: 'rgba(245,197,24,0.15)', color: '#F5C518', border: '1px solid rgba(245,197,24,0.25)' }}>
-                <Calendar className="w-3.5 h-3.5" />
-                {formatDaysRemaining(daysRemaining)}
+              <div className="self-start px-3.5 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 bg-white border border-[#FDE68A] text-[#854D0E] shadow-xs shrink-0">
+                <Calendar className="w-3.5 h-3.5 text-[#CA8A04]" />
+                <span>{formatDaysRemaining(daysRemaining)}</span>
               </div>
             )}
           </div>
 
           {/* Stats row */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-5 sm:mb-6">
             {[
-              { label: 'Target', value: formatCurrency(goal.targetAmount), color: '#ffffff' },
-              { label: 'Terkumpul', value: formatCurrency(goal.totalSaved), color: '#4ADE80' },
-              { label: 'Sisa', value: formatCurrency(remaining), color: '#F5C518' },
-              { label: 'Progress', value: `${Math.round(progress)}%`, color: progress >= 100 ? '#4ADE80' : '#F5C518' },
+              { label: 'Target', value: formatCurrency(goal.targetAmount), className: 'text-[#111827]' },
+              { label: 'Terkumpul', value: formatCurrency(goal.totalSaved), className: 'text-emerald-700' },
+              { label: 'Sisa', value: formatCurrency(remaining), className: 'text-[#854D0E]' },
+              {
+                label: 'Progress',
+                value: `${Math.round(progress)}%`,
+                className: progress >= 100 ? 'text-emerald-700' : 'text-[#A16207]',
+              },
             ].map((s) => (
-              <div key={s.label} className="rounded-2xl px-4 py-3"
-                style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)' }}>
-                <p className="text-xs text-white/40 font-medium mb-1">{s.label}</p>
-                <p className="text-sm font-extrabold" style={{ color: s.color }}>{s.value}</p>
+              <div
+                key={s.label}
+                className="rounded-2xl px-4 py-3 bg-white/95 border border-[#EAEAEA] shadow-[0_1px_4px_rgba(17,24,39,0.03)]"
+              >
+                <p className="text-[11px] text-[#6B7280] font-semibold mb-1">{s.label}</p>
+                <p className={`text-sm sm:text-base font-extrabold tabular-nums truncate ${s.className}`}>
+                  {s.value}
+                </p>
               </div>
             ))}
           </div>
 
-          <GoalProgress goal={goal} showLabel={false} />
+          <div className="bg-white/90 rounded-2xl p-4 border border-[#EAEAEA]">
+            <GoalProgress goal={goal} showLabel={false} />
+          </div>
 
           {goal.deadline && (
-            <p className="text-xs text-white/35 mt-2 flex items-center gap-1.5">
-              <Calendar className="w-3 h-3" />
-              Deadline: {formatDate(goal.deadline)}
+            <p className="text-xs text-[#6B7280] font-medium mt-3 flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-[#CA8A04]" />
+              <span>Deadline target: {formatDate(goal.deadline)}</span>
             </p>
           )}
         </div>
@@ -99,26 +129,30 @@ export default function GoalDetail({ goal, deposits, onEdit, onDelete, onAddDepo
 
       {/* ── Recommendation ── */}
       {remaining > 0 && goal.deadline && recommendations.monthlyRecommendation && (
-        <div className="bg-white rounded-3xl p-5 border border-yellow-200"
-          style={{ boxShadow: '0 4px 24px rgba(245,197,24,0.10)' }}>
-          <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: 'linear-gradient(135deg, #FFF3A3, #F5C518)' }}>
-              <Lightbulb className="w-4 h-4 text-dark-800" />
+        <div className="bg-[#FFFBEB] rounded-3xl p-5 sm:p-6 border border-[#FDE68A] shadow-[0_2px_12px_rgba(245,197,24,0.08)]">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-2xl bg-[#F5C518] flex items-center justify-center shrink-0">
+              <Lightbulb className="w-5 h-5 text-[#111827]" />
             </div>
-            <div>
-              <h3 className="font-extrabold text-dark-800 mb-3">Rekomendasi Nabung</h3>
-              <div className="flex gap-6 flex-wrap">
+            <div className="flex-1">
+              <h3 className="font-extrabold text-[#111827] mb-3 text-sm sm:text-base">
+                Rekomendasi Setoran Rutin
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
                 {recommendations.monthlyRecommendation && (
-                  <div>
-                    <p className="text-xs text-text-tertiary font-medium mb-0.5">Per Bulan</p>
-                    <p className="text-lg font-extrabold text-yellow-brand">{formatCurrency(recommendations.monthlyRecommendation)}</p>
+                  <div className="bg-white rounded-2xl px-4 py-3 border border-[#FDE68A]">
+                    <p className="text-[11px] text-[#6B7280] font-semibold mb-0.5">Per Bulan</p>
+                    <p className="text-lg font-extrabold text-[#111827] tabular-nums">
+                      {formatCurrency(recommendations.monthlyRecommendation)}
+                    </p>
                   </div>
                 )}
                 {recommendations.weeklyRecommendation && (
-                  <div>
-                    <p className="text-xs text-text-tertiary font-medium mb-0.5">Per Minggu</p>
-                    <p className="text-lg font-extrabold text-dark-800">{formatCurrency(recommendations.weeklyRecommendation)}</p>
+                  <div className="bg-white rounded-2xl px-4 py-3 border border-[#FDE68A]">
+                    <p className="text-[11px] text-[#6B7280] font-semibold mb-0.5">Per Minggu</p>
+                    <p className="text-lg font-extrabold text-[#111827] tabular-nums">
+                      {formatCurrency(recommendations.weeklyRecommendation)}
+                    </p>
                   </div>
                 )}
               </div>
@@ -140,40 +174,43 @@ export default function GoalDetail({ goal, deposits, onEdit, onDelete, onAddDepo
 
       {/* ── Deposit History ── */}
       <div className="space-y-4">
-        <div className="flex justify-between items-center">
-          <h2 className="text-xl font-extrabold text-dark-800">Riwayat Setoran</h2>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg sm:text-xl font-extrabold text-[#111827]">Riwayat Setoran</h2>
+            <p className="text-xs text-[#6B7280]">Daftar transaksi masuk untuk goal ini</p>
+          </div>
           <Button
             size="sm"
             onClick={() => setShowDepositForm(true)}
             disabled={goal.status === 'completed'}
-            className="flex items-center gap-1.5"
+            className="w-full sm:w-auto"
           >
             <PlusCircle className="w-4 h-4" />
-            Tambah
+            <span>Tambah Setoran</span>
           </Button>
         </div>
         <DepositHistory deposits={deposits} onDeleteDeposit={onDeleteDeposit} />
       </div>
 
       {/* ── Actions ── */}
-      <div className="flex gap-3 pt-2">
+      <div className="flex flex-col sm:flex-row gap-3 pt-2">
         <Button
           variant="outline"
           onClick={onEdit}
           disabled={goal.status === 'completed'}
-          className="flex-1 gap-2"
+          className="flex-1"
         >
           <Edit2 className="w-4 h-4" />
-          Edit Goal
+          <span>Edit Goal</span>
         </Button>
         <Button
           variant="danger"
           onClick={handleDelete}
           isLoading={isDeleting}
-          className="flex-1 gap-2"
+          className="flex-1"
         >
           <Trash2 className="w-4 h-4" />
-          Hapus
+          <span>Hapus Goal</span>
         </Button>
       </div>
     </div>
