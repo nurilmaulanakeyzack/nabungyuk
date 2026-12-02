@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Target, PlusCircle } from 'lucide-react';
+import { LayoutDashboard, Target, Wallet, UserCircle } from 'lucide-react';
 import Sidebar from '@/components/layout/Sidebar';
 import Navbar from '@/components/layout/Navbar';
 import clsx from 'clsx';
@@ -30,10 +30,16 @@ export default function DashboardShell({
       active: pathname.startsWith('/goals') && pathname !== '/goals/new',
     },
     {
-      label: 'Buat Goal',
-      href: '/goals/new',
-      icon: PlusCircle,
-      active: pathname === '/goals/new',
+      label: 'Saldo',
+      href: '/saldo',
+      icon: Wallet,
+      active: pathname.startsWith('/saldo'),
+    },
+    {
+      label: 'Profil',
+      href: '/profil',
+      icon: UserCircle,
+      active: pathname.startsWith('/profil'),
     },
   ];
 
@@ -56,13 +62,13 @@ export default function DashboardShell({
         aria-label="Navigasi mobile"
         className="fixed bottom-0 inset-x-0 z-30 md:hidden bg-white/95 backdrop-blur-md border-t border-[#EAEAEA] px-2 py-2 shadow-[0_-4px_20px_rgba(17,24,39,0.06)]"
       >
-        <div className="grid grid-cols-3 gap-1 max-w-md mx-auto">
+        <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
           {bottomItems.map(({ label, href, icon: Icon, active }) => (
             <Link
               key={href}
               href={href}
               className={clsx(
-                'flex flex-col items-center justify-center gap-1 py-1.5 px-2 rounded-2xl text-[11px] font-bold transition-all',
+                'flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-2xl text-[10px] font-bold transition-all',
                 active
                   ? 'bg-[#FEF9C3] text-[#111827] border border-[#FDE047]'
                   : 'text-[#6B7280] hover:text-[#111827]'

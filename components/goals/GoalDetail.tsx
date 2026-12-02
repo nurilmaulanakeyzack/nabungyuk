@@ -7,10 +7,11 @@ import Button from '@/components/ui/Button';
 import GoalProgress from '@/components/goals/GoalProgress';
 import DepositHistory from '@/components/goals/DepositHistory';
 import DepositForm from '@/components/deposits/DepositForm';
+import WithdrawGoalForm from '@/components/goals/WithdrawGoalForm';
 import { formatCurrency, formatDate, calculateDaysRemaining, formatDaysRemaining } from '@/lib/utils/format';
 import { calculateGoalProgress, calculateRemainingAmount, calculateRecommendations } from '@/lib/utils/goalCalculations';
 import { GOAL_STATUS_LABEL } from '@/lib/constants';
-import { Calendar, Trash2, Edit2, Lightbulb, PlusCircle, Target } from 'lucide-react';
+import { Calendar, Trash2, Edit2, Lightbulb, PlusCircle, Target, ArrowDownLeft, CheckCircle2 } from 'lucide-react';
 
 interface GoalDetailProps {
   goal: Goal;
@@ -19,6 +20,7 @@ interface GoalDetailProps {
   onDelete?: () => void;
   onAddDeposit?: (amount: number, note?: string, depositDate?: string) => void;
   onDeleteDeposit?: (depositId: string) => void;
+  onWithdrawToBalance?: (amount: number, note?: string) => void;
 }
 
 export default function GoalDetail({
@@ -28,8 +30,11 @@ export default function GoalDetail({
   onDelete,
   onAddDeposit,
   onDeleteDeposit,
+  onWithdrawToBalance,
 }: GoalDetailProps) {
   const [showDepositForm, setShowDepositForm] = useState(false);
+  const [showWithdrawForm, setShowWithdrawForm] = useState(false);
+  const [withdrawNotice, setWithdrawNotice] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const progress = calculateGoalProgress(goal);
@@ -161,6 +166,14 @@ export default function GoalDetail({
         </div>
       )}
 
+      {/* ── Withdraw Success Notice ── */}
+      {withdrawNotice && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 flex items-center gap-2.5 text-sm font-semibold text-emerald-800">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>{withdrawNotice}</span>
+        </div>
+      )}
+
       {/* ── Deposit Form ── */}
       {showDepositForm && (
         <DepositForm
@@ -172,22 +185,57 @@ export default function GoalDetail({
         />
       )}
 
+      {/* ── Withdraw Form ── */}
+      {showWithdrawForm && (
+        <WithdrawGoalForm
+          maxAmount={goal.totalSaved}
+          goalTitle={goal.title}
+          onSubmit={(amount, note) => {
+            if (onWithdrawToBalance) onWithdrawToBalance(amount, note);
+            setShowWithdrawForm(false);
+            setWithdrawNotice(`${formatCurrency(amount)} berhasil ditarik ke Saldo Anda.`);
+          }}
+          onCancel={() => setShowWithdrawForm(false)}
+        />
+      )}
+
       {/* ── Deposit History ── */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-lg sm:text-xl font-extrabold text-[#111827]">Riwayat Setoran</h2>
-            <p className="text-xs text-[#6B7280]">Daftar transaksi masuk untuk goal ini</p>
+            <p className="text-xs text-[#6B7280]">Daftar transaksi masuk & penarikan untuk goal ini</p>
           </div>
-          <Button
-            size="sm"
-            onClick={() => setShowDepositForm(true)}
-            disabled={goal.status === 'completed'}
-            className="w-full sm:w-auto"
-          >
-            <PlusCircle className="w-4 h-4" />
-            <span>Tambah Setoran</span>
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            {onWithdrawToBalance && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setShowDepositForm(false);
+                  setWithdrawNotice(null);
+                  setShowWithdrawForm(true);
+                }}
+                disabled={goal.totalSaved <= 0}
+                className="w-full sm:w-auto"
+              >
+                <ArrowDownLeft className="w-4 h-4" />
+                <span>Tarik ke Saldo</span>
+              </Button>
+            )}
+            <Button
+              size="sm"
+              onClick={() => {
+                setShowWithdrawForm(false);
+                setShowDepositForm(true);
+              }}
+              disabled={goal.status === 'completed'}
+              className="w-full sm:w-auto"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span>Tambah Setoran</span>
+            </Button>
+          </div>
         </div>
         <DepositHistory deposits={deposits} onDeleteDeposit={onDeleteDeposit} />
       </div>

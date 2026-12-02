@@ -10,9 +10,13 @@ import {
   LogOut,
   PiggyBank,
   Plus,
+  Wallet,
+  UserCircle,
 } from 'lucide-react';
 import { MENU_ITEMS, APP_NAME } from '@/lib/constants';
 import { useAuth } from '@/lib/hooks/useAuth';
+import { useBalance } from '@/lib/hooks/useBalance';
+import { formatCurrency } from '@/lib/utils/format';
 import clsx from 'clsx';
 
 interface SidebarProps {
@@ -24,12 +28,20 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { logout, user } = useAuth();
+  const { balance } = useBalance();
 
-  const isActive = (href: string) => pathname.startsWith(href);
+  const isActive = (href: string) => {
+    if (href === '/goals') {
+      return pathname.startsWith('/goals') && pathname !== '/goals/new';
+    }
+    return pathname.startsWith(href);
+  };
 
   const iconMap: Record<string, React.ReactNode> = {
     LayoutDashboard: <LayoutDashboard className="w-[18px] h-[18px]" strokeWidth={2} />,
     Target: <Target className="w-[18px] h-[18px]" strokeWidth={2} />,
+    Wallet: <Wallet className="w-[18px] h-[18px]" strokeWidth={2} />,
+    UserCircle: <UserCircle className="w-[18px] h-[18px]" strokeWidth={2} />,
   };
 
   const handleLogout = () => {
@@ -83,8 +95,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </button>
         </div>
 
+        {/* Saldo mini di sidebar */}
+        <div className="mx-4 mt-4 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#111827] to-[#1F2937] text-white">
+          <p className="text-[10px] font-semibold text-white/60 uppercase tracking-wide">Saldo Anda</p>
+          <p className="text-sm font-extrabold mt-0.5">{formatCurrency(balance)}</p>
+        </div>
+
         {/* Nav */}
-        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
+        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto mt-2">
           <p className="text-[#9CA3AF] text-[11px] font-bold uppercase tracking-wider px-3 mb-2">
             Menu Utama
           </p>

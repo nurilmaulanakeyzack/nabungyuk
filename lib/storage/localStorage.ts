@@ -3,7 +3,7 @@
  * Database sementara menggunakan localStorage untuk testing sebelum backend
  */
 
-import { Goal, Deposit, User } from '@/types';
+import { Goal, Deposit, User, TopUpRecord, BalanceTransaction } from '@/types';
 
 const STORAGE_KEYS = {
   USERS: 'nabungyuk_users',
@@ -11,7 +11,24 @@ const STORAGE_KEYS = {
   DEPOSITS: 'nabungyuk_deposits',
   CURRENT_USER: 'nabungyuk_current_user',
   SESSION: 'nabungyuk_session',
+  TOPUP_RECORDS: 'nabungyuk_topup_records',
+  BALANCE_TRANSACTIONS: 'nabungyuk_balance_transactions',
 } as const;
+
+export const BALANCE_UPDATED_EVENT = 'nabungyuk:balance-updated';
+export const USER_UPDATED_EVENT = 'nabungyuk:user-updated';
+
+function notifyBalanceUpdated(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(BALANCE_UPDATED_EVENT));
+  }
+}
+
+function notifyUserUpdated(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(USER_UPDATED_EVENT));
+  }
+}
 
 // Helper functions untuk localStorage
 function getFromStorage<T>(key: string): T | null {
@@ -61,6 +78,31 @@ export function initializeStorage(): void {
   if (!getFromStorage(STORAGE_KEYS.DEPOSITS)) {
     saveToStorage(STORAGE_KEYS.DEPOSITS, []);
   }
+  if (!getFromStorage(STORAGE_KEYS.TOPUP_RECORDS)) {
+    saveToStorage(STORAGE_KEYS.TOPUP_RECORDS, []);
+  }
+  if (!getFromStorage(STORAGE_KEYS.BALANCE_TRANSACTIONS)) {
+    saveToStorage(STORAGE_KEYS.BALANCE_TRANSACTIONS, []);
+  }
+
+  // Migration: ensure all existing users have new fields
+  const users = getFromStorage<User[]>(STORAGE_KEYS.USERS) || [];
+  let migrated = false;
+  const updatedUsers = users.map((u) => {
+    if (u.balance === undefined || u.balance === null) {
+      migrated = true;
+      return { ...u, balance: 0, username: u.username ?? u.fullName, bio: u.bio ?? '' };
+    }
+    return u;
+  });
+  if (migrated) saveToStorage(STORAGE_KEYS.USERS, updatedUsers);
+
+  // Also update CURRENT_USER if present
+  const currentUser = getFromStorage<User>(STORAGE_KEYS.CURRENT_USER);
+  if (currentUser && (currentUser.balance === undefined || currentUser.balance === null)) {
+    const refreshed = updatedUsers.find((u) => u.id === currentUser.id);
+    if (refreshed) saveToStorage(STORAGE_KEYS.CURRENT_USER, refreshed);
+  }
 }
 
 export function registerUser(email: string, password: string, fullName: string): User | null {
@@ -75,6 +117,9 @@ export function registerUser(email: string, password: string, fullName: string):
     id: generateId('user'),
     email,
     fullName,
+    username: fullName,
+    bio: '',
+    balance: 0,
     createdAt: new Date().toISOString(),
   };
 
@@ -246,6 +291,7 @@ export function createDeposit(depositData: {
     id: generateId('deposit'),
     goalId: depositData.goalId,
     amount: depositData.amount,
+    type: 'deposit',
     note: depositData.note,
     depositDate: depositData.depositDate || new Date().toISOString(),
     createdAt: new Date().toISOString(),
@@ -318,6 +364,300 @@ export function deleteDeposit(id: string): boolean {
   });
 
   return true;
+}
+
+// ==================== USER PROFILE OPERATIONS ====================
+
+export function updateUserProfile(updates: {
+  fullName?: string;
+  username?: string;
+  bio?: string;
+}): User | null {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return null;
+
+  const users = getFromStorage<User[]>(STORAGE_KEYS.USERS) || [];
+  const index = users.findIndex(u => u.id === currentUser.id);
+  if (index === -1) return null;
+
+  users[index] = { ...users[index], ...updates };
+  saveToStorage(STORAGE_KEYS.USERS, users);
+  saveToStorage(STORAGE_KEYS.CURRENT_USER, users[index]);
+  notifyUserUpdated();
+  return users[index];
+}
+
+export function changePassword(oldPassword: string, newPassword: string): { success: boolean; error?: string } {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return { success: false, error: 'Tidak ada sesi aktif.' };
+
+  const passwords = getFromStorage<Record<string, string>>('nabungyuk_passwords') || {};
+  if (btoa(oldPassword) !== passwords[currentUser.id]) {
+    return { success: false, error: 'Password lama salah.' };
+  }
+  passwords[currentUser.id] = btoa(newPassword);
+  saveToStorage('nabungyuk_passwords', passwords);
+  return { success: true };
+}
+
+// ==================== BALANCE & TOP UP OPERATIONS ====================
+
+export function getUserBalance(): number {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return 0;
+  return currentUser.balance ?? 0;
+}
+
+export function topUpBalance(
+  amount: number,
+  method: 'qr' | 'va',
+  bank?: string,
+  vaNumber?: string
+): TopUpRecord | null {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return null;
+
+  const users = getFromStorage<User[]>(STORAGE_KEYS.USERS) || [];
+  const index = users.findIndex(u => u.id === currentUser.id);
+  if (index === -1) return null;
+
+  const newBalance = (users[index].balance ?? 0) + amount;
+  users[index] = { ...users[index], balance: newBalance };
+  saveToStorage(STORAGE_KEYS.USERS, users);
+  saveToStorage(STORAGE_KEYS.CURRENT_USER, users[index]);
+
+  const record: TopUpRecord = {
+    id: generateId('topup'),
+    userId: currentUser.id,
+    amount,
+    method,
+    bank,
+    vaNumber,
+    createdAt: new Date().toISOString(),
+  };
+  const records = getFromStorage<TopUpRecord[]>(STORAGE_KEYS.TOPUP_RECORDS) || [];
+  records.push(record);
+  saveToStorage(STORAGE_KEYS.TOPUP_RECORDS, records);
+
+  notifyBalanceUpdated();
+  notifyUserUpdated();
+
+  return record;
+}
+
+export function getTopUpRecords(): TopUpRecord[] {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return [];
+  const records = getFromStorage<TopUpRecord[]>(STORAGE_KEYS.TOPUP_RECORDS) || [];
+  return records
+    .filter(r => r.userId === currentUser.id)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+}
+
+function generateReferenceId(): string {
+  const now = new Date();
+  const datePart = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+  const randPart = Math.random().toString(36).substring(2, 7).toUpperCase();
+  return `INV-${datePart}-${randPart}`;
+}
+
+function updateCurrentUserBalance(newBalance: number): User | null {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return null;
+
+  const users = getFromStorage<User[]>(STORAGE_KEYS.USERS) || [];
+  const index = users.findIndex(u => u.id === currentUser.id);
+  if (index === -1) return null;
+
+  users[index] = { ...users[index], balance: newBalance };
+  saveToStorage(STORAGE_KEYS.USERS, users);
+  saveToStorage(STORAGE_KEYS.CURRENT_USER, users[index]);
+  notifyBalanceUpdated();
+  notifyUserUpdated();
+  return users[index];
+}
+
+function saveBalanceTransaction(tx: BalanceTransaction): void {
+  const list = getFromStorage<BalanceTransaction[]>(STORAGE_KEYS.BALANCE_TRANSACTIONS) || [];
+  list.push(tx);
+  saveToStorage(STORAGE_KEYS.BALANCE_TRANSACTIONS, list);
+}
+
+export function getBalanceTransactions(): BalanceTransaction[] {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return [];
+  const list = getFromStorage<BalanceTransaction[]>(STORAGE_KEYS.BALANCE_TRANSACTIONS) || [];
+  return list
+    .filter(t => t.userId === currentUser.id)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+}
+
+export function allocateBalanceToGoal(
+  goalId: string,
+  amount: number,
+  note?: string
+): { transaction: BalanceTransaction; deposit: Deposit } | null {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return null;
+
+  const currentBalance = currentUser.balance ?? 0;
+  if (amount <= 0 || amount > currentBalance) return null;
+
+  const goal = getGoalById(goalId);
+  if (!goal) return null;
+
+  const newBalance = currentBalance - amount;
+  if (!updateCurrentUserBalance(newBalance)) return null;
+
+  const deposit = createDeposit({
+    goalId,
+    amount,
+    note: note?.trim() || 'Alokasi dari Saldo',
+    depositDate: new Date().toISOString(),
+  });
+  if (!deposit) return null;
+
+  const transaction: BalanceTransaction = {
+    id: generateId('tx'),
+    userId: currentUser.id,
+    type: 'allocate_goal',
+    amount,
+    status: 'success',
+    referenceId: generateReferenceId(),
+    goalId: goal.id,
+    goalTitle: goal.title,
+    note: note?.trim() || `Alokasi ke target "${goal.title}"`,
+    balanceAfter: newBalance,
+    createdAt: new Date().toISOString(),
+  };
+  saveBalanceTransaction(transaction);
+  notifyBalanceUpdated();
+
+  return { transaction, deposit };
+}
+
+export function withdrawGoalToBalance(
+  goalId: string,
+  amount: number,
+  note?: string
+): { transaction: BalanceTransaction; deposit: Deposit } | null {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return null;
+
+  const goal = getGoalById(goalId);
+  if (!goal || amount <= 0 || amount > goal.totalSaved) return null;
+
+  const newTotalSaved = Math.max(goal.totalSaved - amount, 0);
+  const newStatus = newTotalSaved >= goal.targetAmount ? 'completed' : 'active';
+  updateGoal(goal.id, {
+    totalSaved: newTotalSaved,
+    status: newStatus,
+  });
+
+  const deposits = getFromStorage<Deposit[]>(STORAGE_KEYS.DEPOSITS) || [];
+  const withdrawRecord: Deposit = {
+    id: generateId('deposit'),
+    goalId: goal.id,
+    amount,
+    type: 'withdraw',
+    note: note?.trim() || 'Tarik ke Saldo',
+    depositDate: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+  };
+  deposits.push(withdrawRecord);
+  saveToStorage(STORAGE_KEYS.DEPOSITS, deposits);
+
+  const currentBalance = currentUser.balance ?? 0;
+  const newBalance = currentBalance + amount;
+  updateCurrentUserBalance(newBalance);
+
+  const transaction: BalanceTransaction = {
+    id: generateId('tx'),
+    userId: currentUser.id,
+    type: 'withdraw_goal',
+    amount,
+    status: 'success',
+    referenceId: generateReferenceId(),
+    goalId: goal.id,
+    goalTitle: goal.title,
+    note: note?.trim() || `Penarikan dari target "${goal.title}"`,
+    balanceAfter: newBalance,
+    createdAt: new Date().toISOString(),
+  };
+  saveBalanceTransaction(transaction);
+  notifyBalanceUpdated();
+
+  return { transaction, deposit: withdrawRecord };
+}
+
+export function transferBalanceToBank(params: {
+  bankCode: string;
+  bankName: string;
+  accountNumber: string;
+  amount: number;
+  note?: string;
+}): BalanceTransaction | null {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return null;
+
+  const currentBalance = currentUser.balance ?? 0;
+  if (params.amount <= 0 || params.amount > currentBalance) return null;
+
+  const newBalance = currentBalance - params.amount;
+  if (!updateCurrentUserBalance(newBalance)) return null;
+
+  const transaction: BalanceTransaction = {
+    id: generateId('tx'),
+    userId: currentUser.id,
+    type: 'transfer_bank',
+    amount: params.amount,
+    status: 'success',
+    referenceId: generateReferenceId(),
+    bankCode: params.bankCode,
+    bankName: params.bankName,
+    accountNumber: params.accountNumber,
+    note: params.note?.trim() || undefined,
+    balanceAfter: newBalance,
+    createdAt: new Date().toISOString(),
+  };
+  saveBalanceTransaction(transaction);
+  notifyBalanceUpdated();
+
+  return transaction;
+}
+
+export function transferBalanceToEwallet(params: {
+  ewalletName: string;
+  phoneNumber: string;
+  amount: number;
+  note?: string;
+}): BalanceTransaction | null {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return null;
+
+  const currentBalance = currentUser.balance ?? 0;
+  if (params.amount <= 0 || params.amount > currentBalance) return null;
+
+  const newBalance = currentBalance - params.amount;
+  if (!updateCurrentUserBalance(newBalance)) return null;
+
+  const transaction: BalanceTransaction = {
+    id: generateId('tx'),
+    userId: currentUser.id,
+    type: 'transfer_ewallet',
+    amount: params.amount,
+    status: 'success',
+    referenceId: generateReferenceId(),
+    ewalletName: params.ewalletName,
+    phoneNumber: params.phoneNumber,
+    note: params.note?.trim() || undefined,
+    balanceAfter: newBalance,
+    createdAt: new Date().toISOString(),
+  };
+  saveBalanceTransaction(transaction);
+  notifyBalanceUpdated();
+
+  return transaction;
 }
 
 // ==================== UTILITY FUNCTIONS ====================

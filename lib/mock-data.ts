@@ -4,6 +4,9 @@ export const MOCK_USER: User = {
   id: 'user_001',
   email: 'user@example.com',
   fullName: 'Rudi Hartono',
+  username: 'Rudi Hartono',
+  bio: '',
+  balance: 0,
   createdAt: '2024-01-15',
 };
 

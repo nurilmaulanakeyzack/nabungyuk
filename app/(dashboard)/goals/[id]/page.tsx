@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import GoalDetail from '@/components/goals/GoalDetail';
 import Button from '@/components/ui/Button';
 import { useGoalDetail } from '@/lib/hooks/useGoals';
+import { withdrawGoalToBalance } from '@/lib/storage/localStorage';
 import { ArrowLeft, Target } from 'lucide-react';
 
 export default function GoalDetailPage() {
@@ -12,7 +13,7 @@ export default function GoalDetailPage() {
   const params = useParams();
   const goalId = params.id as string;
 
-  const { goal, deposits, loading, addDeposit, removeDeposit, removeGoal } = useGoalDetail(goalId);
+  const { goal, deposits, loading, refresh, addDeposit, removeDeposit, removeGoal } = useGoalDetail(goalId);
 
   if (loading) {
     return (
@@ -56,6 +57,11 @@ export default function GoalDetailPage() {
     removeDeposit(depositId);
   };
 
+  const handleWithdrawToBalance = (amount: number, note?: string) => {
+    const result = withdrawGoalToBalance(goalId, amount, note);
+    if (result) refresh();
+  };
+
   return (
     <GoalDetail
       goal={goal}
@@ -64,6 +70,7 @@ export default function GoalDetailPage() {
       onDelete={handleDelete}
       onAddDeposit={handleAddDeposit}
       onDeleteDeposit={handleDeleteDeposit}
+      onWithdrawToBalance={handleWithdrawToBalance}
     />
   );
 }

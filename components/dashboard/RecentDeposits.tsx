@@ -1,7 +1,7 @@
 import React from 'react';
 import { Deposit } from '@/types';
 import { formatCurrency, formatDateShort } from '@/lib/utils/format';
-import { TrendingUp, ArrowUpRight, Wallet } from 'lucide-react';
+import { TrendingUp, ArrowUpRight, ArrowDownLeft, Wallet } from 'lucide-react';
 
 interface RecentDepositsProps {
   deposits: Deposit[];
@@ -33,35 +33,47 @@ export default function RecentDeposits({ deposits, limit = 5 }: RecentDepositsPr
       {/* List */}
       {recentDeposits.length > 0 ? (
         <div className="divide-y divide-[#F3F4F6]">
-          {recentDeposits.map((deposit, i) => (
-            <div
-              key={deposit.id}
-              className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 hover:bg-[#FFFDF7] transition-colors"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-xs font-extrabold tabular-nums ${
-                    i % 2 === 0
-                      ? 'bg-[#F5C518] text-[#111827]'
-                      : 'bg-[#FEF9C3] text-[#854D0E] border border-[#FDE68A]'
+          {recentDeposits.map((deposit, i) => {
+            const isWithdraw = deposit.type === 'withdraw';
+            return (
+              <div
+                key={deposit.id}
+                className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 hover:bg-[#FFFDF7] transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-xs font-extrabold tabular-nums ${
+                      isWithdraw
+                        ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                        : i % 2 === 0
+                          ? 'bg-[#F5C518] text-[#111827]'
+                          : 'bg-[#FEF9C3] text-[#854D0E] border border-[#FDE68A]'
+                    }`}
+                  >
+                    {isWithdraw ? <ArrowDownLeft className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#111827] truncate">
+                      {deposit.note || (isWithdraw ? 'Tarik ke Saldo' : 'Setoran Tabungan')}
+                    </p>
+                    <p className="text-xs text-[#6B7280] mt-0.5">
+                      {formatDateShort(deposit.depositDate)}
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={`text-xs sm:text-sm font-extrabold border px-3 py-1 rounded-xl shrink-0 tabular-nums ${
+                    isWithdraw
+                      ? 'text-amber-700 bg-amber-50 border-amber-200'
+                      : 'text-emerald-700 bg-emerald-50 border-emerald-200'
                   }`}
                 >
-                  <ArrowUpRight className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#111827] truncate">
-                    {deposit.note || 'Setoran Tabungan'}
-                  </p>
-                  <p className="text-xs text-[#6B7280] mt-0.5">
-                    {formatDateShort(deposit.depositDate)}
-                  </p>
-                </div>
+                  {isWithdraw ? '-' : '+'}
+                  {formatCurrency(deposit.amount)}
+                </span>
               </div>
-              <span className="text-xs sm:text-sm font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-xl shrink-0 tabular-nums">
-                +{formatCurrency(deposit.amount)}
-              </span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center py-12 text-center px-6">

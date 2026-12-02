@@ -27,6 +27,16 @@ export const MENU_ITEMS = [
     href: '/goals',
     icon: 'Target',
   },
+  {
+    label: 'Saldo & Top Up',
+    href: '/saldo',
+    icon: 'Wallet',
+  },
+  {
+    label: 'Profil',
+    href: '/profil',
+    icon: 'UserCircle',
+  },
 ];
 
 export const APP_NAME = 'NabungYuk';
