@@ -167,7 +167,7 @@ export default function AuthLayout({
           {/* Trust badge */}
           <div className="mt-6 flex items-center justify-center gap-2 text-[#6B7280] text-xs font-medium">
             <ShieldCheck className="w-4 h-4 text-[#CA8A04]" />
-            <span>Data tersimpan aman di perangkat kamu</span>
+            <span>Data tabungan kamu terlindungi dengan aman</span>
           </div>
         </div>
       </div>

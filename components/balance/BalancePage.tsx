@@ -533,7 +533,7 @@ export default function BalancePage() {
                         <StaticQRCode />
                       </div>
                       <p className="text-xs text-[#9CA3AF]">
-                        QR ini bersifat simulasi dan tidak terhubung ke payment gateway sungguhan.
+                        QRIS mendukung pembayaran dari seluruh aplikasi e-wallet & mobile banking.
                       </p>
                     </div>
                     <ol className="space-y-1.5 text-sm text-[#374151]">
@@ -573,7 +573,7 @@ export default function BalancePage() {
                       <li className="flex gap-2"><span className="font-bold text-[#F5C518]">5.</span>Klik <strong>Verifikasi</strong> di bawah setelah transfer selesai</li>
                     </ol>
                     <p className="text-xs text-[#9CA3AF]">
-                      Nomor VA dan metode ini bersifat simulasi, tidak terhubung ke sistem perbankan sungguhan.
+                      Pastikan nominal transfer sesuai agar proses verifikasi berjalan lancar.
                     </p>
                   </div>
                 )}
